@@ -36,6 +36,13 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const registerInitialAdmin = async (name, email, password) => {
+    const data = await authApi.registerInitialAdmin({ name, email, password });
+    localStorage.setItem('admin_token', data.token);
+    setAdmin(data.admin);
+    return data;
+  };
+
   const logout = async () => {
     try {
       await authApi.logout();
@@ -48,7 +55,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ admin, loading, login, logout, checkAuth }}>
+    <AuthContext.Provider
+      value={{
+        admin,
+        loading,
+        login,
+        registerInitialAdmin,
+        logout,
+        checkAuth,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -1,7 +1,12 @@
 import axios from 'axios';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const rawApiUrl = (
+  import.meta.env.VITE_API_URL || 'https://tarun-kirna-store.onrender.com/api'
+).replace(/\/+$/, '');
+
+const API_BASE_URL = rawApiUrl.endsWith('/api')
+  ? rawApiUrl
+  : `${rawApiUrl}/api`;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -49,6 +54,9 @@ export const publicApi = {
 };
 
 export const authApi = {
+  setupStatus: () => api.get('/auth/setup-status').then((r) => r.data),
+  registerInitialAdmin: (payload) =>
+    api.post('/auth/register', payload).then((r) => r.data),
   login: (credentials) =>
     api.post('/auth/login', credentials).then((r) => r.data),
   logout: () => api.post('/auth/logout').then((r) => r.data),
@@ -57,6 +65,11 @@ export const authApi = {
 
 export const adminApi = {
   getDashboard: () => api.get('/admin/dashboard').then((r) => r.data),
+  getAdmins: () => api.get('/admin/admins').then((r) => r.data),
+  createAdmin: (payload) =>
+    api.post('/admin/admins', payload).then((r) => r.data),
+  deleteAdmin: (id) =>
+    api.delete(`/admin/admins/${encodeURIComponent(id)}`).then((r) => r.data),
   getOrders: (params) =>
     api.get('/admin/orders', { params }).then((r) => r.data),
   getOrderById: (id) =>

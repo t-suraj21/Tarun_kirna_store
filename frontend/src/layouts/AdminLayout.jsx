@@ -6,6 +6,7 @@ import {
   ShoppingCart,
   Bell,
   Settings,
+  Users,
   LogOut,
   Menu,
   X,
@@ -32,6 +33,9 @@ export default function AdminLayout() {
     { to: '/admin/orders', label: 'Orders', icon: ShoppingCart },
     { to: '/admin/notifications', label: 'WhatsApp Logs', icon: Bell },
     { to: '/admin/settings', label: 'Store Settings', icon: Settings },
+    ...(admin?.role === 'admin'
+      ? [{ to: '/admin/admins', label: 'Admin Accounts', icon: Users }]
+      : []),
   ];
 
   const linkClass = ({ isActive }) =>

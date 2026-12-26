@@ -16,6 +16,11 @@ import {
   getNotifications,
   retryNotifications,
 } from '../controllers/notificationController.js';
+import {
+  listAdmins,
+  createAdmin,
+  deleteAdmin,
+} from '../controllers/authController.js';
 import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateMiddleware.js';
 import {
@@ -24,6 +29,7 @@ import {
   updatePricingSchema,
 } from '../validators/orderValidator.js';
 import { updateSettingsSchema } from '../validators/settingsValidator.js';
+import { createAdminSchema } from '../validators/authValidator.js';
 
 const router = express.Router();
 
@@ -43,5 +49,14 @@ router.patch('/settings', validate(updateSettingsSchema), updateAdminSettings);
 
 router.get('/notifications', getNotifications);
 router.post('/notifications/:orderId/retry', retryNotifications);
+
+router.get('/admins', authorizeRoles('admin'), listAdmins);
+router.post(
+  '/admins',
+  authorizeRoles('admin'),
+  validate(createAdminSchema),
+  createAdmin
+);
+router.delete('/admins/:id', authorizeRoles('admin'), deleteAdmin);
 
 export default router;
