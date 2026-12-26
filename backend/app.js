@@ -20,13 +20,17 @@ const app = express();
 app.use(helmet());
 
 // CORS configuration
-const allowedOrigins = (
-  process.env.CLIENT_URL ||
-  'http://localhost:5173,https://tarun-kirna-store.vercel.app'
-)
+const defaultOrigins = [
+  'http://localhost:5173',
+  'https://tarun-kirna-store.vercel.app',
+];
+
+const envOrigins = (process.env.CLIENT_URL || '')
   .split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 
 app.use(
   cors({
